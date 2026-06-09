@@ -35,6 +35,31 @@ FLOW_SVG = """
  </g>
 </svg>"""
 
+LCGC_SVG = """
+<svg viewBox="0 0 900 340">
+ <defs><marker id="axr" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#8493ad"/></marker></defs>
+ <rect x="20" y="36" width="425" height="250" rx="14" fill="#fbeede" stroke="#d9822b" stroke-width="2"/>
+ <rect x="455" y="36" width="425" height="250" rx="14" fill="#e7f0fe" stroke="#1f6feb" stroke-width="2"/>
+ <text x="232" y="64" text-anchor="middle" class="lblb" font-size="16" fill="#d9822b">GC-MS/MS</text>
+ <text x="232" y="84" text-anchor="middle" class="lbl">揮發性 · 非極性 · 熱穩定</text>
+ <text x="668" y="64" text-anchor="middle" class="lblb" font-size="16" fill="#1f6feb">LC-MS/MS</text>
+ <text x="668" y="84" text-anchor="middle" class="lbl">難揮發 · 極性 · 熱不穩定</text>
+ <g font-size="13">
+  <rect x="60" y="120" width="120" height="32" rx="9" fill="#fff" stroke="#d9822b"/><text x="120" y="141" text-anchor="middle" class="lblb">有機氯</text>
+  <rect x="250" y="120" width="130" height="32" rx="9" fill="#fff" stroke="#d9822b"/><text x="315" y="141" text-anchor="middle" class="lblb">除蟲菊精</text>
+  <rect x="95" y="186" width="160" height="32" rx="9" fill="#fff" stroke="#d9822b"/><text x="175" y="207" text-anchor="middle" class="lblb">多數有機磷</text>
+  <rect x="505" y="120" width="140" height="32" rx="9" fill="#fff" stroke="#1f6feb"/><text x="575" y="141" text-anchor="middle" class="lblb">胺基甲酸鹽</text>
+  <rect x="690" y="120" width="120" height="32" rx="9" fill="#fff" stroke="#1f6feb"/><text x="750" y="141" text-anchor="middle" class="lblb">三唑類</text>
+  <rect x="505" y="186" width="130" height="32" rx="9" fill="#fff" stroke="#1f6feb"/><text x="570" y="207" text-anchor="middle" class="lblb">新菸鹼類</text>
+  <rect x="665" y="186" width="160" height="32" rx="9" fill="#fff" stroke="#1f6feb"/><text x="745" y="207" text-anchor="middle" class="lblb">嘉磷塞(高極性)</text>
+  <rect x="372" y="240" width="156" height="32" rx="9" fill="#f1f4f9" stroke="#8493ad" stroke-dasharray="4 3"/><text x="450" y="261" text-anchor="middle" class="lbl">部分農藥兩者皆可</text>
+ </g>
+ <line x1="450" y1="44" x2="450" y2="232" stroke="#8493ad" stroke-width="1.6" stroke-dasharray="5 4"/>
+ <line x1="40" y1="312" x2="862" y2="312" stroke="#8493ad" stroke-width="2" marker-end="url(#axr)"/>
+ <text x="48" y="332" class="lbl">低極性 · 易揮發</text>
+ <text x="812" y="332" text-anchor="end" class="lbl">高極性 · 難揮發</text>
+</svg>"""
+
 # ---------------- 引起動機 ----------------
 add(MOT, dc.cover("TFDA 公告檢驗方法 · MOHWP0055.05",
     "多重殘留<span style='color:var(--accent-2)'>農藥</span>檢驗",
@@ -106,6 +131,11 @@ add(ATT, dc.kt("為何雙儀器", "LC-MS/MS vs GC-MS/MS") +
     '<tr><td>典型例子</td><td>嘉磷塞類、胺基甲酸鹽</td><td>有機氯、部分有機磷、除蟲菊精</td></tr>'
     '</tbody></table>'
     '<div class="note" style="margin-top:16px">農藥性質差異大，<strong>單一儀器涵蓋不了 410 種</strong>，故 LC 與 GC 雙軌互補。</div>')
+
+add(ATT, dc.kt("分流示意", "哪些農藥上 LC？哪些上 GC？") +
+    '<div class="svgwrap" style="margin-top:10px">' + LCGC_SVG + '</div>' +
+    '<p class="cap" style="text-align:center;color:var(--ink-3);font-size:.85rem;margin-top:8px">'
+    "示意圖：依農藥的極性與揮發性大致分流；嘉磷塞等極性農藥常需專屬 LC 條件，部分有機磷兩者皆可。</p>")
 
 add(ATT, dc.kt("適用基質", "從好做到難做") +
     '<div class="grid3" style="margin-top:24px">' +
