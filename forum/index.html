@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>農藥殘留論壇 現場投票</title>
+<style>
+:root{--navy:#0F4C5C;--dk:#0B2B33;--teal:#2A7F8E;--or:#C75F14;--bg:#F7F9F9;--tx:#1F2D33;--mu:#5B6B71;--ln:#D5E0E2;--pk:#FBEBDD}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:18px/1.6 "Noto Sans TC","Microsoft JhengHei",sans-serif}
+header{background:var(--dk);color:#fff;padding:12px 16px}
+header h1{margin:0;font-size:1.05rem}
+main{max-width:620px;margin:0 auto;padding:16px 16px 90px}
+.n{color:var(--or);font-weight:700}
+h2{margin:2px 0 14px;font-size:1.35rem;line-height:1.45}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;font-weight:700;font-size:1.15rem;background:#fff;color:var(--tx);border:2px solid var(--ln);border-radius:12px;padding:14px;margin:10px 0;min-height:64px;cursor:pointer}
+.opt b{flex:none;width:42px;height:42px;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:1.35rem}
+.opt[aria-pressed=true]{border-color:var(--or);background:var(--pk)}
+.opt[aria-pressed=true] b{background:var(--or)}
+fieldset{border:1px solid var(--ln);border-radius:12px;background:#fff;margin:0 0 12px;padding:8px 12px 12px;min-width:0}
+legend{font-weight:700;padding:0 6px;font-size:1.1rem}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.three .opt{justify-content:center;margin:0;padding:8px;min-height:56px}
+.key{margin:0 0 12px;padding:10px 14px;background:#E3F0F1;border-radius:10px;font-size:1rem}
+.tbl{width:100%;border-collapse:collapse;margin:0 0 10px;background:#fff}
+.tbl td,.tbl th{border:1px solid var(--ln);padding:6px 8px;text-align:center}
+.go{font:inherit;font-weight:700;width:100%;background:var(--navy);color:#fff;border:0;border-radius:12px;padding:14px;min-height:54px;margin-top:8px;cursor:pointer}
+.go.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.go:disabled{opacity:.45}
+.msg{background:var(--pk);border-left:6px solid var(--or);padding:10px 14px;margin:14px 0;font-weight:700}
+.mu{color:var(--mu);font-size:.95rem}
+#net{position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:.95rem;padding:10px;background:var(--bg);border-top:1px solid var(--ln)}
+</style>
+</head>
+<body>
+<header><h1>農藥殘留與質譜分析技術　現場投票</h1></header>
+<main id="main">載入中…</main>
+<div id="net" role="status"></div>
+<script type="module">
+const CHAPTER='FORUM-20261228';
+const V='https://www.gstatic.com/firebasejs/10.13.0/';
+// 與課程網站相同的公開設定（專案識別，不是密鑰；讀取權限由 Firestore 規則把關）
+const CFG={apiKey:"AIzaSyCTLhRf7jcJH_AwUzbV4MawkrKNPrIVG5Y",authDomain:"my-teaching-tools-517a0.firebaseapp.com",projectId:"my-teaching-tools-517a0",
+  storageBucket:"my-teaching-tools-517a0.firebasestorage.app",messagingSenderId:"244288457011",appId:"1:244288457011:web:4b3ff8a846a6c50b169646"};
+const MRL=[['1','會'],['2','不會'],['3','不一定']];
+const QS=[
+ {id:'V1',t:'殘留量超過容許量 (MRL)，吃了就有健康風險嗎？',o:MRL},
+ {id:'V2',t:'淨化管裡要放什麼？每件檢體各選一種',key:'<b>1</b>　PSA<br><b>2</b>　PSA + C18EC<br><b>3</b>　PSA + C18EC + GCB',m:[['a','新鮮菠菜'],['b','乾燥黃豆'],['c','乾燥茶葉']]},
+ {id:'V3',t:'你是報告簽署人，這支峰算不算檢出？',h:'<table class="tbl"><tr><th></th><th>標準品</th><th>檢體</th></tr><tr><td>滯留時間（分）</td><td>8.42</td><td>8.46</td></tr><tr><td>離子比</td><td>0.60</td><td>0.75</td></tr></table>',o:[['1','符合，可以簽'],['2','不符合，不能簽'],['3','再確認才簽']]},
+ {id:'V4',t:'再投一次：殘留量超過容許量 (MRL)，吃了就有健康風險嗎？',o:MRL},
+ {id:'V5',t:'殘留是容許量的 3 倍，成人的危害商數 HQ 大約多少？',h:'<p class="key">殘留 1.5 mg/kg，ADI 0.02 mg/kg 體重/日<br>體重 60 kg，每天吃 100 g（數值為假設）</p>',o:[['1','約 0.1'],['2','約 1'],['3','約 3']]}];
+const P=new URLSearchParams(location.search),TEST=P.has('test'),K='forum1228'+(TEST?'_test':'');
+const $=id=>document.getElementById(id);
+let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+S={vid:null,a:{},queue:[],...S};
+if(!S.vid)S.vid=(TEST?'TEST':'F')+Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,'0')).join('');
+let q=Math.min(QS.length,Math.max(1,parseInt(P.get('q'))||1))-1,edit=false,pick={},busy=false,wait=3000,next=0,F=null,db=null;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+save();
+async function conn(){
+  if(db)return;
+  const [A,B]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-firestore.js')]);
+  F=B;db=B.getFirestore(A.initializeApp(CFG));
+}
+async function write(e){   // 欄位和課程網站的 student_events 相同；不記姓名、學號或手機型號
+  await conn();
+  await F.addDoc(F.collection(db,'student_events'),{student_id:S.vid,course_id:'forum_2026',class_id:'F',chapter:CHAPTER,game:'forum_vote',event_type:'answer',
+    question_id:e.id,is_correct:null,attempts:null,final_score:null,user_agent:'',qtype:'poll',bloom:null,topic:null,confidence:null,tier2_correct:null,
+    misconception:null,mode:null,total:null,detail:{choice:e.c,at:e.at},timestamp:F.serverTimestamp()});
+  return true;
+}
+async function flush(){   // 先存手機再上傳；失敗就留著重試。重複送出沒關係，看板每人每題只算最後一票
+  if(busy)return;busy=true;net();
+  while(S.queue.length){
+    let ok=false;
+    try{ok=await Promise.race([write(S.queue[0]),new Promise(r=>setTimeout(()=>r(false),12000))])}catch(e){console.warn(e)}
+    if(!ok){next=Date.now()+wait;wait=Math.min(wait*2,30000);break}
+    wait=3000;S.queue.shift();save();
+  }
+  busy=false;net();
+}
+function net(){$('net').textContent=S.queue.length?(busy?'傳送中…':'網路不穩，會自動重送。也請舉手投票'):(Object.keys(S.a).length?'你的票已送出 ✓':'不記姓名，不用登入')}
+setInterval(()=>{if(S.queue.length&&!busy&&Date.now()>=next)flush()},1000);
+addEventListener('online',()=>{next=0;flush()});
+function send(obj){const at=new Date().toISOString();for(const [id,c] of Object.entries(obj)){S.a[id]=c;S.queue.push({id,c,at})}edit=false;pick={};save();render();flush()}
+function render(){
+  const Q=QS[q],ids=Q.m?Q.m.map(m=>Q.id+m[0]):[Q.id],done=ids.every(i=>S.a[i])&&!edit;
+  let h=`<div class="n">第 ${q+1} 題，共 ${QS.length} 題</div><h2>${Q.t}</h2>`;
+  if(done){
+    const lab=(i)=>Q.m?S.a[i]:`${S.a[i]}　${Q.o.find(o=>o[0]===S.a[i])[1]}`;
+    h+=`<div class="msg">你選了：${Q.m?Q.m.map(m=>`${m[1]} ${S.a[Q.id+m[0]]}`).join('、'):lab(Q.id)}</div><p>請看台上，等講者公布答案。</p>`;
+    if(q<QS.length-1)h+=`<button class="go" id="nx">講者說開始後，按這裡到第 ${q+2} 題</button>`;
+    h+=`<button class="go alt" id="ed">改答案</button>`;
+  }else if(Q.m){
+    h+=`<p class="key">${Q.key}</p>`+Q.m.map(m=>`<fieldset><legend>${m[1]}</legend><div class="three">${['1','2','3'].map(c=>`<button class="opt" data-m="${Q.id+m[0]}" data-c="${c}" aria-pressed="${pick[Q.id+m[0]]===c}" aria-label="${m[1]} 選 ${c}"><b>${c}</b></button>`).join('')}</div></fieldset>`).join('')+`<button class="go" id="ok" ${ids.every(i=>pick[i])?'':'disabled'}>送出</button>`;
+  }else h+=(Q.h||'')+Q.o.map(o=>`<button class="opt" data-c="${o[0]}" aria-pressed="false"><b>${o[0]}</b><span>${o[1]}</span></button>`).join('')+'<p class="mu">按了就送出，之後可以改。</p>';
+  $('main').innerHTML=h;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.dataset.m){pick[b.dataset.m]=b.dataset.c;render()}else send({[Q.id]:b.dataset.c})});
+  if($('ok'))$('ok').onclick=()=>send({...pick});
+  if($('nx'))$('nx').onclick=()=>{q++;edit=false;pick={};render();scrollTo(0,0)};
+  if($('ed'))$('ed').onclick=()=>{edit=true;pick={};render()};
+  net();
+}
+render();flush();conn().catch(()=>{});
+</script>
+</body>
+</html>
